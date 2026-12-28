@@ -55,7 +55,7 @@ extension NetworkExecutor {
             return .transportError(error)
         }
         switch urlError.code {
-        case .notConnectedToInternet, .networkConnectionLost: return .noInternet
+        case .notConnectedToInternet: return .noInternet
         case .timedOut:               return .timeout
         case .cancelled:              return .cancelled
         default:                      return .transportError(urlError)
