@@ -71,6 +71,34 @@ let client = NetworkClient(
 )
 ```
 
+## Idempotency keys and app restarts
+
+Create one key per user action and pass it to the endpoint:
+
+```swift
+struct PaymentEndPoint: EndPoint {
+    let baseUrl = URL(string: "https://api.example.com")!
+    let path = "payments"
+    let method = HTTPMethod.post
+    let headers = ["Content-Type": "application/json"]
+    let body: Data?
+    let idempotencyKey: String?
+}
+```
+
+Every retry of a call sends the same key. **The package keeps the key in memory only**, so the key and any pending retry are lost if the app is killed.
+
+If an action must survive a restart, such as a payment, handle it in the app:
+
+1. Save the key and the request details to disk **before** the first attempt.
+2. Clear them only after a definite result. A timeout is not one, because the server may have processed the request.
+3. On the next launch, check the status with the server, or send the request again with the **same** key. A new key could create a second payment.
+
+The server must support idempotency keys and remember them long enough for this to work.
+
+Storage is left to the app because only the app knows which actions are worth resuming.
+
+
 ## Architecture
 
 ```mermaid
